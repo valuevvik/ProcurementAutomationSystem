@@ -3,16 +3,19 @@ from django.utils.translation import gettext_lazy as _
 
 
 class Shop(models.Model):
-    """Магазин/поставщик."""
-    name = models.CharField(max_length=255, verbose_name=_("Название"))
-    url = models.URLField(blank=True, null=True, verbose_name=_("URL файла импорта"))
-    filename = models.CharField(max_length=255, blank=True, null=True, verbose_name=_("Имя файла импорта"))
-    is_active = models.BooleanField(default=True, verbose_name=_("Приём заказов"))
+    name = models.CharField(max_length=50, verbose_name="Название")
+    url = models.URLField(verbose_name="Ссылка", null=True, blank=True)
+    user = models.OneToOneField(
+        "users.User", verbose_name="Пользователь",
+        blank=True, null=True,
+        on_delete=models.CASCADE,
+    )
+    state = models.BooleanField(verbose_name="статус получения заказов", default=True)
 
     class Meta:
-        verbose_name = _("Магазин")
-        verbose_name_plural = _("Магазины")
-        ordering = ["name"]
+        verbose_name = "Магазин"
+        verbose_name_plural = "Список магазинов"
+        ordering = ("-name",)
 
-    def __str__(self) -> str:
+    def __str__(self):
         return self.name

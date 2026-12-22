@@ -2,68 +2,58 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 
-class Order(models.Model):
-    class Status(models.TextChoices):
-        NEW = "new", _("Новый")
-        CONFIRMED = "confirmed", _("Подтверждён")
-        ASSEMBLED = "assembled", _("Собран")
-        SENT = "sent", _("Отправлен")
-        DELIVERED = "delivered", _("Доставлен")
-        CANCELED = "canceled", _("Отменён")
+STATE_CHOICES = (
+    ("basket", "Статус корзины"),
+    ("new", "Новый"),
+    ("confirmed", "Подтвержден"),
+    ("assembled", "Собран"),
+    ("sent", "Отправлен"),
+    ("delivered", "Доставлен"),
+    ("canceled", "Отменен"),
+)
 
+
+class Order(models.Model):
     user = models.ForeignKey(
-        "users.User", on_delete=models.CASCADE,
-        related_name="orders", verbose_name=_("Пользователь"),
+        "users.User", verbose_name="Пользователь",
+        related_name="orders", blank=True,
+        on_delete=models.CASCADE,
     )
-    status = models.CharField(
-        max_length=20, choices=Status.choices, default=Status.NEW,
-        verbose_name=_("Статус"),
-    )
+    dt = models.DateTimeField(auto_now_add=True)
+    state = models.CharField(verbose_name="Статус", choices=STATE_CHOICES, max_length=15)
     contact = models.ForeignKey(
-        "users.Contact", on_delete=models.SET_NULL,
-        blank=True, null=True, related_name="orders",
-        verbose_name=_("Контакт для связи"),
+        "users.Contact", verbose_name="Контакт",
+        blank=True, null=True,
+        on_delete=models.CASCADE,
     )
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Создан"))
-    updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Обновлён"))
 
     class Meta:
-        verbose_name = _("Заказ")
-        verbose_name_plural = _("Заказы")
-        ordering = ["-created_at"]
+        verbose_name = "Заказ"
+        verbose_name_plural = "Список заказов"
+        ordering = ("-dt",)
 
-    def __str__(self) -> str:
-        return f"Заказ #{self.pk} — {self.user.email} ({self.status})"
-
-    @property
-    def total_sum(self) -> float:
-        return sum(item.line_total for item in self.items.all())
+    def __str__(self):
+        return str(self.dt)
 
 
 class OrderItem(models.Model):
     order = models.ForeignKey(
-        Order, on_delete=models.CASCADE,
-        related_name="items", verbose_name=_("Заказ"),
+        Order, verbose_name="Заказ", related_name="ordered_items",
+        blank=True, on_delete=models.CASCADE,
     )
     product_info = models.ForeignKey(
-        "products.ProductInfo", on_delete=models.CASCADE,
-        related_name="order_items", verbose_name=_("Товар/магазин"),
+        "products.ProductInfo", verbose_name="Информация о продукте",
+        related_name="ordered_items", blank=True,
+        on_delete=models.CASCADE,
     )
-    quantity = models.PositiveIntegerField(default=1, verbose_name=_("Количество"))
+    quantity = models.PositiveIntegerField(verbose_name="Количество")
 
     class Meta:
-        verbose_name = _("Позиция заказа")
-        verbose_name_plural = _("Позиции заказов")
+        verbose_name = "Заказанная позиция"
+        verbose_name_plural = "Список заказанных позиций"
         constraints = [
             models.UniqueConstraint(
-                fields=["order", "product_info"],
-                name="uniq_order_product_info",
+                fields=["order_id", "product_info"],
+                name="unique_order_item",
             ),
         ]
-
-    def __str__(self) -> str:
-        return f"{self.product_info.product} x{self.quantity}"
-
-    @property
-    def line_total(self) -> float:
-        return float(self.product_info.price) * self.quantity

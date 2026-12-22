@@ -3,100 +3,97 @@ from django.utils.translation import gettext_lazy as _
 
 
 class Category(models.Model):
-    name = models.CharField(max_length=255, verbose_name=_("Название"))
+    name = models.CharField(max_length=40, verbose_name="Название")
     shops = models.ManyToManyField(
-        "shops.Shop", related_name="categories", verbose_name=_("Магазины"),
+        "shops.Shop", verbose_name="Магазины",
+        related_name="categories", blank=True,
     )
 
     class Meta:
-        verbose_name = _("Категория")
-        verbose_name_plural = _("Категории")
-        ordering = ["name"]
+        verbose_name = "Категория"
+        verbose_name_plural = "Список категорий"
+        ordering = ("-name",)
 
-    def __str__(self) -> str:
+    def __str__(self):
         return self.name
 
 
 class Product(models.Model):
-    name = models.CharField(max_length=255, verbose_name=_("Название"))
+    name = models.CharField(max_length=80, verbose_name="Название")
     category = models.ForeignKey(
-        Category, on_delete=models.CASCADE,
-        related_name="products", verbose_name=_("Категория"),
+        Category, verbose_name="Категория",
+        related_name="products", blank=True,
+        on_delete=models.CASCADE,
     )
-    description = models.TextField(blank=True, null=True, verbose_name=_("Описание"))
-    image = models.ImageField(upload_to="products/", blank=True, null=True, verbose_name=_("Изображение"))
 
     class Meta:
-        verbose_name = _("Товар")
-        verbose_name_plural = _("Товары")
-        ordering = ["name"]
+        verbose_name = "Продукт"
+        verbose_name_plural = "Список продуктов"
+        ordering = ("-name",)
 
-    def __str__(self) -> str:
+    def __str__(self):
         return self.name
 
 
 class ProductInfo(models.Model):
-    """Цена/остаток товара в конкретном магазине."""
+    model = models.CharField(max_length=80, verbose_name="Модель", blank=True)
+    external_id = models.PositiveIntegerField(verbose_name="Внешний ИД")
     product = models.ForeignKey(
-        Product, on_delete=models.CASCADE,
-        related_name="infos", verbose_name=_("Товар"),
+        Product, verbose_name="Продукт",
+        related_name="product_infos", blank=True,
+        on_delete=models.CASCADE,
     )
     shop = models.ForeignKey(
-        "shops.Shop", on_delete=models.CASCADE,
-        related_name="product_infos", verbose_name=_("Магазин"),
+        "shops.Shop", verbose_name="Магазин",
+        related_name="product_infos", blank=True,
+        on_delete=models.CASCADE,
     )
-    price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name=_("Цена"))
-    price_rrc = models.DecimalField(max_digits=10, decimal_places=2, verbose_name=_("Рекомендованная цена"))
-    quantity = models.PositiveIntegerField(default=0, verbose_name=_("Количество"))
-    model = models.CharField(max_length=255, blank=True, null=True, verbose_name=_("Модель"))
+    quantity = models.PositiveIntegerField(verbose_name="Количество")
+    price = models.PositiveIntegerField(verbose_name="Цена")
+    price_rrc = models.PositiveIntegerField(verbose_name="Рекомендуемая розничная цена")
 
     class Meta:
-        verbose_name = _("Информация о товаре")
-        verbose_name_plural = _("Информация о товарах")
+        verbose_name = "Информация о продукте"
+        verbose_name_plural = "Информационный список о продуктах"
         constraints = [
             models.UniqueConstraint(
-                fields=["product", "shop", "model"],
-                name="uniq_product_shop_model",
+                fields=["product", "shop", "external_id"],
+                name="unique_product_info",
             ),
         ]
 
-    def __str__(self) -> str:
-        return f"{self.product} @ {self.shop} — {self.price}"
 
-
-class ProductParameter(models.Model):
-    """Настраиваемое поле (характеристика) товара."""
-    name = models.CharField(max_length=255, verbose_name=_("Название"))
+class Parameter(models.Model):
+    name = models.CharField(max_length=40, verbose_name="Название")
 
     class Meta:
-        verbose_name = _("Параметр товара")
-        verbose_name_plural = _("Параметры товаров")
-        ordering = ["name"]
+        verbose_name = "Имя параметра"
+        verbose_name_plural = "Список имен параметров"
+        ordering = ("-name",)
 
-    def __str__(self) -> str:
+    def __str__(self):
         return self.name
 
 
-class ProductParameterValue(models.Model):
+class ProductParameter(models.Model):
     product_info = models.ForeignKey(
-        ProductInfo, on_delete=models.CASCADE,
-        related_name="parameters", verbose_name=_("Информация о товаре"),
+        ProductInfo, verbose_name="Информация о продукте",
+        related_name="product_parameters", blank=True,
+        on_delete=models.CASCADE,
     )
     parameter = models.ForeignKey(
-        ProductParameter, on_delete=models.CASCADE,
-        verbose_name=_("Параметр"),
+        Parameter, verbose_name="Параметр",
+        related_name="product_parameters", blank=True,
+        on_delete=models.CASCADE,
     )
-    value = models.CharField(max_length=255, verbose_name=_("Значение"))
+    value = models.CharField(verbose_name="Значение", max_length=100)
 
     class Meta:
-        verbose_name = _("Значение параметра")
-        verbose_name_plural = _("Значения параметров")
+        verbose_name = "Параметр"
+        verbose_name_plural = "Список параметров"
         constraints = [
             models.UniqueConstraint(
                 fields=["product_info", "parameter"],
-                name="uniq_product_info_parameter",
+                name="unique_product_parameter",
             ),
         ]
-
-    def __str__(self) -> str:
-        return f"{self.parameter}: {self.value}"
