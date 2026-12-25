@@ -18,14 +18,13 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
-    # third-party
     "rest_framework",
     "rest_framework_simplejwt",
     "django_rest_passwordreset",
     "django_filters",
     "drf_spectacular",
 
-    # local
+    # приложения
     "apps.users",
     "apps.shops",
     "apps.products",
