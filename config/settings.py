@@ -1,10 +1,12 @@
+"""Настройки Django-проекта «Сервис заказа товаров для розничных сетей»."""
 import os
 from pathlib import Path
+
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Загружаем переменные окружения из .env
+# Загружаем переменные окружения из .env (если файл существует).
 load_dotenv(BASE_DIR / '.env')
 
 
@@ -13,8 +15,10 @@ def env_bool(name: str, default: bool = False) -> bool:
     return os.getenv(name, str(default)).strip().lower() in ('1', 'true', 'yes', 'on')
 
 
-SECRET_KEY = os.getenv( 'DJANGO_SECRET_KEY', 'django-insecure-change-me-in-production-9w!2x#k8p$3v&n7m@q4z',)
-
+SECRET_KEY = os.getenv(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-change-me-in-production-9w!2x#k8p$3v&n7m@q4z',
+)
 DEBUG = env_bool('DJANGO_DEBUG', True)
 ALLOWED_HOSTS = [
     host.strip()
@@ -95,7 +99,7 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
-AUTH_USER_MODEL = 'backend.User'
+AUTH_USER_MODEL = 'app.User'
 
 LANGUAGE_CODE = 'ru-ru'
 TIME_ZONE = 'Europe/Moscow'

@@ -2,9 +2,9 @@
 from django.apps import AppConfig
 
 
-class BackendConfig(AppConfig):
+class  BackendConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
-    name = 'apps'
+    name = 'app'
     verbose_name = 'Сервис заказа товаров'
 
     def ready(self):

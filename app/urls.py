@@ -6,10 +6,23 @@ from django_rest_passwordreset.views import (
     reset_password_request_token,
 )
 
-from backend.views import (AccountDetails, BasketView, CategoryView, ConfirmAccount, ContactView, LoginAccount,
-                           OrderDetailView, OrderView, PartnerExport, PartnerOrders, PartnerState, PartnerUpdate,
-                           ProductInfoView, RegisterAccount, ShopView,
-                           )
+from app.views import (
+    AccountDetails,
+    BasketView,
+    CategoryView,
+    ConfirmAccount,
+    ContactView,
+    LoginAccount,
+    OrderDetailView,
+    OrderView,
+    PartnerExport,
+    PartnerOrders,
+    PartnerState,
+    PartnerUpdate,
+    ProductInfoView,
+    RegisterAccount,
+    ShopView,
+)
 
 app_name = 'app'
 

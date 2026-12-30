@@ -18,7 +18,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from backend.models import (
+from app.models import (
     Category,
     ConfirmEmailToken,
     Contact,
@@ -28,7 +28,7 @@ from backend.models import (
     Shop,
     User,
 )
-from backend.serializers import (
+from app.serializers import (
     BasketUpdateSerializer,
     CategorySerializer,
     ContactSerializer,
@@ -43,8 +43,8 @@ from backend.serializers import (
     ShopSerializer,
     UserSerializer,
 )
-from backend.services import emails
-from backend.services.import_export import (
+from app.services import emails
+from app.services.import_export import (
     PriceImportError,
     export_shop_price,
     import_shop_price,
